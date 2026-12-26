@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veeh mascot options</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 24px 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
+    background: #F2F2F7; color: #000; -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 34px; line-height: 41px; margin: 0; font-weight: 700; }
+  .sub { color: rgba(60,60,67,.6); font-size: 15px; margin: 4px 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 1240px; }
+  .card { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04); }
+  .tag { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9999px; background: #FFC21A; color: #1C1400; font-weight: 700; font-size: 15px; margin-right: 8px; }
+  .name { font-size: 20px; font-weight: 600; display: flex; align-items: center; }
+  .desc { color: rgba(60,60,67,.6); font-size: 13px; line-height: 18px; margin: 6px 0 14px; min-height: 36px; }
+  .hero { background: #F2F2F7; border-radius: 16px; display: grid; place-items: center; padding: 12px; }
+  .hero svg { width: 180px; height: 180px; }
+  .label { font-size: 12px; font-weight: 600; color: rgba(60,60,67,.6); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .02em; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .face { background: #F2F2F7; border-radius: 12px; padding: 6px; text-align: center; font-size: 11px; color: rgba(60,60,67,.6); }
+  .face svg { width: 100%; height: auto; display: block; }
+  .dark { background: #1C1C1E; border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .sizes svg { display: block; }
+  .bubble { background: #fff; border-radius: 16px; padding: 10px 12px; font-size: 13px; box-shadow: 0 10px 40px rgba(0,0,0,.12); max-width: 170px; }
+  .bubble b { color: #9A6A00; font-size: 12px; display: block; }
+  .ctx { display: flex; align-items: center; gap: 4px; background: #F2F2F7; border-radius: 12px; padding: 10px; }
+  .ctx svg { width: 72px; height: 72px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<h1>Veeh — mascot options</h1>
+<p class="sub">A and B are the new simple yellow version. C–F are the earlier directions. Each comes with three expressions: normal, skeptical (new expense) and happy (savings).</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const INK = '#262626', HONEY = '#FFC21A', WING = '#CFE6FF';
+
+const eyes = {
+  normal: (lx, rx, y, w = 15, h = 34, color = INK, shine = true) => `
+    <rect x="${lx}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="${color}" transform="rotate(-6 ${lx + w / 2} ${y + h / 2})"/>
+    <rect x="${rx}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="${color}" transform="rotate(-6 ${rx + w / 2} ${y + h / 2})"/>
+    ${shine && color === INK ? `<circle cx="${lx + w / 2 - 1}" cy="${y + 7}" r="3" fill="#fff"/><circle cx="${rx + w / 2 - 1}" cy="${y + 7}" r="3" fill="#fff"/>` : ''}`,
+  judge: (lx, rx, y, w = 15, h = 34, color = INK) => `
+    <rect x="${lx - 5}" y="${y + h / 2 - 4}" width="${w + 10}" height="10" rx="5" fill="${color}" transform="rotate(4 ${lx + w / 2} ${y + h / 2})"/>
+    <rect x="${rx - 5}" y="${y + h / 2 - 4}" width="${w + 10}" height="10" rx="5" fill="${color}" transform="rotate(-4 ${rx + w / 2} ${y + h / 2})"/>`,
+  happy: (lx, rx, y, w = 15, h = 34, color = INK) => `
+    <path d="M${lx - 5} ${y + h / 2 + 6} Q${lx + w / 2} ${y + h / 2 - 12} ${lx + w + 5} ${y + h / 2 + 6}" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M${rx - 5} ${y + h / 2 + 6} Q${rx + w / 2} ${y + h / 2 - 12} ${rx + w + 5} ${y + h / 2 + 6}" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+};
+
+const wings = (lx, ly, rx, ry, rot = 32) => `
+  <ellipse cx="${lx}" cy="${ly}" rx="30" ry="21" fill="${WING}" transform="rotate(${-rot} ${lx} ${ly})"/>
+  <ellipse cx="${rx}" cy="${ry}" rx="30" ry="21" fill="${WING}" transform="rotate(${rot} ${rx} ${ry})"/>`;
+const antennae = (y0 = 60) => `
+  <path d="M84 ${y0} L72 24" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M116 ${y0} L128 24" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="71" cy="21" r="9" fill="${INK}"/><circle cx="129" cy="21" r="9" fill="${INK}"/>`;
+const shadow = `<ellipse cx="100" cy="190" rx="54" ry="6" fill="#000" opacity="0.08"/>`;
+const mouthFor = (mood, y = 120, color = INK) => mood === 'judge'
+  ? `<path d="M90 ${y} Q100 ${y - 4} 110 ${y}" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+  : mood === 'happy' ? `<path d="M88 ${y - 4} Q100 ${y + 8} 112 ${y - 4}" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>` : '';
+
+let uid = 0;
+// Simple yellow blob: no stripes, no wings, two antennae.
+const simpleBee = (eyeColor) => (mood) => {
+  const ant = `
+    <path d="M86 52 Q80 34 70 22" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M114 52 Q120 34 130 22" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="68" cy="19" r="10" fill="${HONEY}"/><circle cx="132" cy="19" r="10" fill="${HONEY}"/>`;
+  const body = `<path d="M100 46 C148 46 174 82 174 120 C174 160 142 184 100 184 C58 184 26 160 26 120 C26 82 52 46 100 46 Z" fill="${HONEY}"/>`;
+  const e = eyeColor;
+  const shine = e !== '#FFFFFF';
+  // Big, wide oval eyes, set a little low and splayed outward (left leans left, right leans right)
+  const L = { x: 75, y: 114 }, R = { x: 125, y: 114 }, EW = 32, EH = 46;
+  const oval = (c, rot, h = EH, w = EW) => `<rect x="${c.x - w / 2}" y="${c.y - h / 2}" width="${w}" height="${h}" rx="${w / 2}" ry="${Math.min(h / 2, w * 0.62)}" fill="${e}" transform="rotate(${rot} ${c.x} ${c.y})"/>`;
+  const face = mood === 'normal'
+    ? oval(L, -8) + oval(R, 8) + (shine ? `<ellipse cx="${L.x - 5}" cy="${L.y - 11}" rx="5" ry="6.5" fill="#fff" transform="rotate(-8 ${L.x} ${L.y})"/><ellipse cx="${R.x - 5}" cy="${R.y - 11}" rx="5" ry="6.5" fill="#fff" transform="rotate(8 ${R.x} ${R.y})"/>` : '')
+    : mood === 'judge'
+    ? oval({ x: L.x, y: L.y + 6 }, 6, 16, 36) + oval({ x: R.x, y: R.y + 6 }, -6, 16, 36)
+    : `<path d="M${L.x - 17} ${L.y + 8} Q${L.x} ${L.y - 18} ${L.x + 17} ${L.y + 8}" stroke="${e}" stroke-width="12" fill="none" stroke-linecap="round"/>
+       <path d="M${R.x - 17} ${R.y + 8} Q${R.x} ${R.y - 18} ${R.x + 17} ${R.y + 8}" stroke="${e}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  const my = 152;
+  const mouth = mood === 'normal'
+    ? `<path d="M93 ${my} Q100 ${my + 7} 107 ${my}" stroke="${e}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    : mood === 'judge'
+    ? `<path d="M93 ${my + 2} Q100 ${my - 2} 107 ${my + 2}" stroke="${e}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M90 ${my - 4} Q100 ${my - 3} 110 ${my - 4} Q108 ${my + 11} 100 ${my + 11} Q92 ${my + 11} 90 ${my - 4} Z" fill="${e}" stroke="${e}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `${shadow}<g class="ant">${ant}</g>${body}<g class="look"><g class="blink">${face}</g></g>`; // no mouth
+};
+const OPTIONS = [
+  { name: 'Simple Honey · white eyes', desc: 'Plain yellow blob with two antennae and white pill eyes, true to the reference style.', draw: simpleBee('#FFFFFF') },
+  { name: 'Simple Honey · dark eyes', desc: 'Same blob with dark pill eyes: easier to read on yellow and at small sizes.', draw: simpleBee(INK) },
+  {
+    name: 'Honey Blob',
+    desc: 'Soft squircle body with two stripes. Calm and friendly; closest to the reference shapes.',
+    draw: (mood) => {
+      const id = 'c' + (uid++);
+      return `${shadow}${wings(58, 58, 142, 58)}${antennae()}
+        <clipPath id="${id}"><rect x="30" y="50" width="140" height="134" rx="64"/></clipPath>
+        <rect x="30" y="50" width="140" height="134" rx="64" fill="${HONEY}"/>
+        <g clip-path="url(#${id})" fill="${INK}"><rect x="20" y="134" width="160" height="18"/><rect x="20" y="164" width="160" height="30"/></g>
+        ${eyes[mood](76, 109, 78)}${mouthFor(mood)}`;
+    }
+  },
+  {
+    name: 'Visor Ball',
+    desc: 'Round body where the top stripe doubles as a dark visor, with bright white pill eyes. Bold and techy.',
+    draw: (mood) => {
+      const id = 'c' + (uid++);
+      return `${shadow}${wings(54, 62, 146, 62)}${antennae(56)}
+        <clipPath id="${id}"><circle cx="100" cy="118" r="70"/></clipPath>
+        <circle cx="100" cy="118" r="70" fill="${HONEY}"/>
+        <g clip-path="url(#${id})" fill="${INK}"><rect x="20" y="82" width="160" height="46" rx="0"/><rect x="20" y="152" width="160" height="16"/></g>
+        ${eyes[mood](80, 106, 88, 13, 28, '#FFFFFF')}${mood === 'happy' ? `<path d="M90 140 Q100 150 110 140" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>` : mood === 'judge' ? `<path d="M91 142 Q100 139 109 142" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>` : ''}`;
+    }
+  },
+  {
+    name: 'Gumdrop',
+    desc: 'Rounded triangle with a single antenna and side wings. Playful and very recognisable at small sizes.',
+    draw: (mood) => {
+      const id = 'c' + (uid++);
+      const body = 'M100 44 C122 44 172 148 170 166 C168 184 32 184 30 166 C28 148 78 44 100 44 Z';
+      return `${shadow}
+        <ellipse cx="36" cy="104" rx="26" ry="18" fill="${WING}" transform="rotate(-28 36 104)"/>
+        <ellipse cx="164" cy="104" rx="26" ry="18" fill="${WING}" transform="rotate(28 164 104)"/>
+        <path d="M100 48 L100 18" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="15" r="9" fill="${INK}"/>
+        <clipPath id="${id}"><path d="${body}"/></clipPath>
+        <path d="${body}" fill="${HONEY}"/>
+        <g clip-path="url(#${id})" fill="${INK}"><rect x="10" y="136" width="180" height="16"/><rect x="10" y="164" width="180" height="30"/></g>
+        ${eyes[mood](80, 106, 86, 13, 30)}${mouthFor(mood, 126)}`;
+    }
+  },
+  {
+    name: 'Fuzzy Cloud',
+    desc: 'Scalloped, fluffy outline for a fuzzy-bee feel. The cutest and softest of the four.',
+    draw: (mood) => {
+      const id = 'c' + (uid++);
+      const bumps = [[100, 122, 60], [56, 104, 28], [72, 74, 28], [100, 64, 28], [128, 74, 28], [144, 104, 28], [148, 142, 28], [52, 142, 28], [76, 166, 26], [124, 166, 26], [100, 170, 26]];
+      const shapes = bumps.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+      return `${shadow}${wings(52, 54, 148, 54)}${antennae(66)}
+        <clipPath id="${id}">${shapes}</clipPath>
+        <g fill="${HONEY}">${shapes}</g>
+        <g clip-path="url(#${id})" fill="${INK}"><rect x="10" y="140" width="180" height="17"/><rect x="10" y="170" width="180" height="30"/></g>
+        ${eyes[mood](78, 107, 84, 14, 32)}${mouthFor(mood, 126)}`;
+    }
+  },
+];
+
+const svg = (inner, size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"${size ? ` width="${size}" height="${size}"` : ''}>${inner}</svg>`;
+const grid = document.getElementById('grid');
+grid.innerHTML = OPTIONS.map((o, i) => `
+  <section class="card">
+    <div class="name"><span class="tag">${String.fromCharCode(65 + i)}</span>${o.name}</div>
+    <p class="desc">${o.desc}</p>
+    <div class="hero">${svg(o.draw('normal'))}</div>
+    <p class="label">Expressions</p>
+    <div class="faces">
+      <div class="face">${svg(o.draw('normal'))}Normal</div>
+      <div class="face">${svg(o.draw('judge'))}Skeptical</div>
+      <div class="face">${svg(o.draw('happy'))}Happy</div>
+    </div>
+    <p class="label">In context</p>
+    <div class="ctx">${svg(o.draw('judge'))}<div class="bubble"><b>Veeh</b>Wow, another gastos.</div></div>
+    <p class="label">Dark mode &amp; small sizes</p>
+    <div class="dark sizes">${svg(o.draw('normal'), 64)}${svg(o.draw('happy'), 44)}${svg(o.draw('normal'), 28)}</div>
+  </section>`).join('');
+</script>
+</body>
+</html>
