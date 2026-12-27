@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>BuzzBudget</title>
     <link rel="icon" type="image/svg+xml" href="assets/mochi.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -2777,6 +2777,11 @@
         @media (max-width: 640px) and (prefers-reduced-transparency: reduce) {
             #modeToggle { background: var(--hig-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
         }
+
+        /* ---------- Lock the page like a native app: no double-tap zoom, no sideways drift ---------- */
+        html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; overscroll-behavior-x: none; }
+        html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { -webkit-tap-highlight-color: transparent; }
     </style>
 </head>
 
