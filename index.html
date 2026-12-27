@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BuzzBudget</title>
     <link rel="icon" type="image/svg+xml" href="assets/mochi.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -2723,6 +2723,60 @@
             .expense-item .row-actions { margin-right: -8px; }
             .expense-item .row-actions button { width: 34px !important; height: 30px !important; }
         }
+
+        /* ---------- Floating tab bar (phones) ---------- */
+        @media (max-width: 640px) {
+            body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+            #modeToggle {
+                position: fixed;
+                left: 50%;
+                bottom: calc(14px + env(safe-area-inset-bottom));
+                transform: translateX(-50%);
+                width: min(380px, calc(100vw - 28px));
+                margin: 0 !important;
+                z-index: 70;
+                padding: 6px;
+                gap: 4px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.78);
+                -webkit-backdrop-filter: blur(22px) saturate(180%);
+                backdrop-filter: blur(22px) saturate(180%);
+                border: 0.5px solid rgba(60, 60, 67, 0.14);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+            }
+            :root[data-theme="dark"] #modeToggle {
+                background: rgba(36, 36, 38, 0.78);
+                border-color: rgba(255, 255, 255, 0.1);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            }
+            #modeToggle > button {
+                flex-direction: column;
+                gap: 4px !important;
+                min-height: 54px;
+                padding: 0 4px !important;
+                border-radius: 999px;
+                font-size: 11px !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.01em;
+                color: var(--hig-label-2) !important;
+                -webkit-tap-highlight-color: transparent;
+                transition: background-color .25s var(--ease-ios), color .25s var(--ease-ios), transform .15s ease;
+            }
+            #modeToggle > button::before { display: none !important; }
+            #modeToggle > button i { display: inline-block !important; font-size: 19px !important; opacity: 1 !important; }
+            #modeToggle > button:active { transform: scale(0.94); }
+            #modeToggle > button:not(.is-active):hover { background: transparent !important; }
+            #modeToggle > button.is-active {
+                background: rgba(255, 194, 26, 0.24) !important;
+                color: var(--hig-tint) !important;
+                box-shadow: none !important;
+            }
+            :root[data-theme="dark"] #modeToggle > button.is-active { background: rgba(255, 194, 46, 0.18) !important; }
+            body.settings-open #modeToggle { opacity: 0; pointer-events: none; }
+        }
+        @media (max-width: 640px) and (prefers-reduced-transparency: reduce) {
+            #modeToggle { background: var(--hig-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        }
     </style>
 </head>
 
@@ -3810,15 +3864,8 @@
 
             container.appendChild(el);
 
-            // Keep at most 2 toasts on screen: dismiss the oldest ones right away.
-            const MAX_TOASTS = 2;
-            const live = [...container.children].filter(t => !t.classList.contains('toast-exit'));
-            live.slice(0, Math.max(live.length - MAX_TOASTS, 0)).forEach(old => {
-                old.classList.remove('toast-enter');
-                old.classList.add('toast-exit');
-                old.addEventListener('animationend', () => old.remove(), { once: true });
-                setTimeout(() => old.remove(), 400);
-            });
+            // Show only the latest toast: remove any older ones right away.
+            [...container.children].forEach(old => { if (old !== el) old.remove(); });
 
             setTimeout(() => {
                 el.classList.remove('toast-enter');
